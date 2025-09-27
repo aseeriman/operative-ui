@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase-browser';
 import { useRouter } from 'next/navigation';
 
 const withAuth = (WrappedComponent, requiredRole = null) => {
-  return (props) => {
+  const AuthComponent = (props) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const router = useRouter();
@@ -19,7 +19,6 @@ const withAuth = (WrappedComponent, requiredRole = null) => {
             return;
           }
 
-          // If a specific role is required, check it
           if (requiredRole) {
             const { data: profile } = await supabase
               .from('profiles')
@@ -63,6 +62,11 @@ const withAuth = (WrappedComponent, requiredRole = null) => {
 
     return <WrappedComponent {...props} />;
   };
+
+  // ✅ YEH LINE ADD KARO - Display Name Fix
+  AuthComponent.displayName = `withAuth(${WrappedComponent.displayName || WrappedComponent.name || 'Component'})`;
+  
+  return AuthComponent;
 };
 
 export default withAuth;
